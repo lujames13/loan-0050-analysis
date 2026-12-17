@@ -126,7 +126,11 @@
 - `src/loan.py` 攤還表；`src/prices.py` 分割還原與歷次跌幅；`src/returns.py` 月報酬與配息；`src/simulate.py` 模擬；`src/charts.py` 圖表
 - `results/`：`prob_summary.csv`（機率總表）、`prob_條件.csv`、`prob_全部歷史起點.csv`、`scenarios.csv`、`scenario_paths.csv`、`conditional_entries.csv` 等。蒙地卡羅逐筆結果 `prob_蒙地卡羅.csv` 太大（18 MB）不進 git，重跑即可產生。
 
+- `web/`：互動試算網頁。`engine.js` 是 `simulate.py` 的 JavaScript 版（條件樣本結果已與 Python 對過），`template.html` 是頁面，`build.py` 把引擎與 `data.json` 內嵌成單檔 `web/index.html`，直接用瀏覽器開即可，可自己調每月定額、門檻、正二比例、投入與還款方式。
+
 重跑：`cd src && python3 simulate.py && python3 charts.py`（需要 pandas、numpy、matplotlib；約 20 秒）
+
+重建網頁：`cd src && python3 export_web.py && cd ../web && python3 build.py`
 
 ## 6. 限制
 

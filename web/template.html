@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>信貸投入 0050 試算</title>
+<meta name="claude:search" content="互動試算頁：借一筆 7 年期信用貸款投入台灣 50 ETF，和不借、每月定期定額相比，失敗的機率有多高。調整每月預算、投入方式、第 25 期後要不要提前還款、正二比例和抽樣方式，即時重算三種失敗機率、借與不借的差距分布，以及歷次台股大跌重演的結果。黑白配薄荷綠的數據頁，像蒙地卡羅模擬器或貸款投資計算機。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#f2f2f2);--mute:light-dark(#555,#a8a8a8);--line:light-dark(#e2e2e2,#2a2a2a);--mint:#b8f5d0;--fieldink:light-dark(#000,#b8f5d0);--field:light-dark(#b8f5d0,#0c1a12);--neg:light-dark(#000,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.num{font-family:"Space Grotesk",Inter,"Noto Sans TC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.1;margin:0 0 6px;font-weight:700}
+p{margin:0 0 10px;max-width:70ch}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.field{background:var(--field);color:var(--fieldink);padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.field .big{font-size:clamp(64px,10vw,120px);line-height:.95;font-weight:700;letter-spacing:-.02em}
+.field .cap{font-size:17px;margin:6px 0 22px;max-width:34ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+.kpis div{border-top:1.5px solid currentColor;padding-top:8px}
+.kpis .num{font-size:28px;font-weight:700;line-height:1.1}
+.kpis small{display:block;font-size:14px;opacity:.85}
+.ctrl{padding:clamp(20px,3.5vw,44px) max(5vw,16px);display:grid;gap:16px;align-content:start}
+.row{display:grid;gap:6px}
+.row label,.lab{font-weight:600;font-size:15px}
+.row output{font-family:"Space Grotesk",sans-serif;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{border:1.5px solid var(--ink);border-radius:999px;padding:9px 14px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;font-weight:500;font-size:15px}
+.seg input:checked+label{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+label{outline:3px solid var(--mint);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+input[type=number],select{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--ink)}
+svg{display:block;width:100%}
+.hist{height:260px;margin-top:10px}
+.note{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n{font-family:"Space Grotesk",sans-serif;font-weight:700;white-space:nowrap}
+tr.sel td{background:light-dark(#effdf4,#0c1a12)}
+.bar{height:10px;background:var(--line);border-radius:5px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.sc{display:grid;gap:12px}
+.sc .r{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center}
+.sc .nm{font-size:15px}
+.duo{position:relative;height:44px}
+.duo .z{position:absolute;top:0;bottom:0;width:1.5px;background:var(--mute)}
+.duo b{position:absolute;height:16px;border-radius:3px}
+.duo b.a{top:4px;background:var(--neg)}
+.duo b.n{top:24px;background:var(--mint);outline:1.5px solid var(--ink);outline-offset:-1.5px}
+.duo span{position:absolute;font-size:13px;line-height:16px;white-space:nowrap;font-family:"Space Grotesk",sans-serif;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin:6px 0 14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+a{color:inherit}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.sc .r{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400;font-family:Inter,sans-serif}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:18px"><div class="wrap">
+<h1>借信貸 164 萬買 0050，輸給不借的機率</h1>
+<p class="lede">信貸 164 萬、年利率 3.88%、84 期、月付 22,326。借的話，月付先從每月預算扣，剩下的再定額；不借就每月預算全部定額。假設已持有 0050、另有現金當預備金。</p>
+</div></header>
+
+<section class="top">
+<div class="field" aria-live="polite">
+<div class="big" id="kWorse">–</div>
+<p class="cap" id="kCap">機率：借了 7 年後的淨資產反而比不借少</p>
+<div class="kpis">
+<div><span class="num" id="kLoss">–</span><small>借：7 年後虧錢的機率</small><small id="kLoss0">不借：–</small></div>
+<div><span class="num" id="kNeg">–</span><small>借款部位倒欠連續 6 個月以上</small><small>借來買的股票賣光也還不清</small></div>
+<div><span class="num" id="kMed">–</span><small>借比不借多（中位數）</small></div>
+<div><span class="num" id="kP5">–</span><small>借比不借多（最差 5%）</small></div>
+</div>
+</div>
+<form class="ctrl" id="f" onsubmit="return false">
+<div class="row"><span class="lab">抽樣方式</span>
+<div class="seg">
+<input type="radio" name="smp" id="smpC" value="cond" checked><label for="smpC">已大跌才進場</label>
+<input type="radio" name="smp" id="smpA" value="all"><label for="smpA">全部歷史起點</label>
+<input type="radio" name="smp" id="smpB" value="boot"><label for="smpB">蒙地卡羅</label>
+</div>
+<span class="note" id="smpNote"></span></div>
+<div class="row" id="ddRow"><label for="dd">進場時已比近 12 個月高點跌了 <output id="ddO"></output></label>
+<input type="range" id="dd" min="10" max="40" step="5" value="20"></div>
+<div class="row"><label for="bud">每月可投資 <output id="budO"></output></label>
+<input type="range" id="bud" min="25000" max="80000" step="5000" value="45000"></div>
+<div class="two">
+<div class="row"><label for="dep">貸款怎麼投入</label>
+<select id="dep"><option value="lump">一次全押</option><option value="dca12">分 12 個月</option><option value="dca24">分 24 個月</option></select></div>
+<div class="row"><label for="post">第 25 期之後</label>
+<select id="post"><option value="hold">照繳到第 84 期</option><option value="exit">跌破進場價就賣股結清</option><option value="prepay">餘錢優先提前還款</option></select></div>
+</div>
+<div class="two">
+<div class="row"><label for="own">已持有 0050（元）</label><input type="number" id="own" min="0" step="10000" value="300000"></div>
+<div class="row"><label for="cash">預備金現金（元）</label><input type="number" id="cash" min="0" step="10000" value="200000"></div>
+</div>
+<div class="row"><label for="l2">不借時，每月定額買正二的比例 <output id="l2O"></output></label>
+<input type="range" id="l2" min="0" max="50" step="5" value="10"></div>
+</form>
+</section>
+
+<section class="band"><div class="wrap">
+<h2 id="hTitle">借比不借多多少</h2>
+<p class="note" id="hNote"></p>
+<div class="legend"><span><i style="background:var(--neg)"></i>借了反而比較少</span><span><i style="background:var(--mint);outline:1.5px solid var(--ink)"></i>借了比較多</span></div>
+<svg class="hist" id="hist" role="img" aria-label="借減不借的淨資產差距分布"></svg>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>所有做法並排</h2>
+<p class="note">同一個樣本、同樣的每月預算。點一列可切換上面的做法。</p>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>做法</th><th>7 年後虧錢</th><th>輸給不借</th><th>借款倒欠≥6 月</th><th>7 年淨損益中位數</th><th>比不借多（中位數）</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>如果歷次大跌從今天開始</h2>
+<p class="note">每列兩條：上為「借」（目前選的做法），下為「不借」。數字是 7 年後淨損益（萬元），扣掉自己投入的錢。</p>
+<label class="chk"><input type="checkbox" id="job">在谷底那個月開始失業 12 個月（生活費每月 1 萬）</label>
+<div class="sc" id="sc"></div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">
+<h2>算法與限制</h2>
+<p>1987–2026 用加權指數月收盤當 0050 的代理，配息用 0050 歷年實際殖利率（2005 年前粗估 2.5%）。正二用每月 2 倍報酬扣再平衡耗損與 1% 年費近似。手續費 0.1425%、賣出加證交稅 0.1%、預備金年利 1.5%。違約金第 1–12 期 3%、13–24 期 2.75%。</p>
+<p>「已大跌才進場」的起點只來自約 8 次大跌，彼此高度相關，機率誤差大。蒙地卡羅把歷史月報酬切成 12 個月的區塊重新拼接，看得到尾端，但不會出現沒發生過的崩盤型態。這是情境試算，不是投資建議。</p>
+<p class="note">完整程式與報告：<a href="https://github.com/lujames13/loan-0050-analysis">github.com/lujames13/loan-0050-analysis</a></p>
+</div></footer>
+
+<script>/*ENGINE*/</script>
+<script>const DATA=/*DATA*/;</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const fmt=v=>{const w=Math.round(v/1e4);return (w>0?'+':w<0?'−':'')+Math.abs(w).toLocaleString()+' 萬'};
+const pct=v=>Math.round(v*100)+'%';
+const DEP={lump:'一次全押',dca12:'分 12 月',dca24:'分 24 月'},POST={hold:'繳滿',exit:'第 25 期跌就結清',prepay:'第 25 期起提前還'};
+let boot=null,cache={},lastVs=null;
+function sample(){
+  const s=document.querySelector('input[name=smp]:checked').value;
+  if(s==='cond')return E.conditional(DATA,+$('dd').value/100);
+  if(s==='all')return cache.all||(cache.all=E.all(DATA));
+  return boot||(boot=E.bootstrap(DATA,4000));
+}
+function stats(rs,base){
+  const n=rs.length,vs=rs.map((r,i)=>r.finalEq-base[i].finalEq).sort((a,b)=>a-b),net=rs.map(r=>r.net).sort((a,b)=>a-b);
+  const q=(a,p)=>a[Math.min(a.length-1,Math.floor(p*(a.length-1)))];
+  return{n,loss:rs.filter(r=>r.net<0).length/n,worse:vs.filter(v=>v<-1).length/n,neg:rs.filter(r=>r.loanNeg>=6).length/n,
+    med:q(net,.5),vsMed:q(vs,.5),vsP5:q(vs,.05),vs};
+}
+function opt(){return{budget:+$('bud').value,own0050:Math.max(0,+$('own').value||0),cash:Math.max(0,+$('cash').value||0),living:10000}}
+function draw(){
+  const s=document.querySelector('input[name=smp]:checked').value;
+  $('ddRow').style.display=s==='cond'?'':'none';
+  $('ddO').textContent=$('dd').value+'%';$('budO').textContent=(+$('bud').value).toLocaleString()+' 元';$('l2O').textContent=$('l2').value+'%';
+  const P=sample(),o=opt();
+  if(!P.length){$('smpNote').textContent='這個門檻下沒有任何歷史起點，請調低跌幅。';return}
+  const nm={cond:`${P.length} 個起點，1987–2019 年間的大跌月份`,all:`${P.length} 個起點（1987/1–2019/12 每個月）`,boot:`${P.length.toLocaleString()} 條隨機路徑`}[s];
+  $('smpNote').textContent=nm;
+  const base=P.map(p=>E.run({loan:false,l2:0},p,o));
+  const rows=[];
+  const add=(name,cfg,key)=>{const rs=P.map(p=>E.run(cfg,p,o));rows.push({name,key,cfg,...stats(rs,base)})};
+  add('不借，全買 0050',{loan:false,l2:0},'n0');
+  add(`不借，${$('l2').value}% 買正二`,{loan:false,l2:+$('l2').value/100},'n2');
+  for(const d in DEP)for(const q in POST)add(`借・${DEP[d]}・${POST[q]}`,{loan:true,l2:0,deploy:d,post:q},d+'|'+q);
+  const sel=$('dep').value+'|'+$('post').value,cur=rows.find(r=>r.key===sel),n0=rows[0];
+  $('kWorse').textContent=pct(cur.worse);
+  $('kCap').textContent=`機率：借（${DEP[$('dep').value]}、${POST[$('post').value]}）7 年後的淨資產反而比不借少`;
+  $('kLoss').textContent=pct(cur.loss);$('kLoss0').textContent='不借：'+pct(n0.loss);
+  $('kNeg').textContent=pct(cur.neg);$('kMed').textContent=fmt(cur.vsMed);$('kP5').textContent=fmt(cur.vsP5);
+  $('hNote').textContent=`${nm}。每一格是 20 萬元的區間，高度是落在該區間的比例；超出範圍的併入最左或最右一格。`;
+  lastVs=cur.vs;hist(cur.vs);
+  $('tbl').tBodies[0].innerHTML=rows.map(r=>`<tr data-k="${r.key}" class="${r.key===sel?'sel':''}" style="${r.cfg.loan?'cursor:pointer':''}"><td>${r.name}</td>`+
+    [r.loss,r.cfg.loan||r.key==='n2'?r.worse:null,r.cfg.loan?r.neg:null].map(v=>v==null?'<td class="n">—</td>':`<td class="n">${pct(v)}<div class="bar"><i style="width:${(v*100).toFixed(1)}%"></i></div></td>`).join('')+
+    `<td class="n">${fmt(r.med)}</td><td class="n">${r.key==='n0'?'—':fmt(r.vsMed)}</td></tr>`).join('');
+  scen(o);
+}
+function hist(vs){
+  const svg=$('hist'),W=svg.clientWidth||600,H=260,pad={l:44,r:8,t:10,b:34};
+  const lo=-200e4,hi=400e4,step=20e4,nb=(hi-lo)/step,c=new Array(nb).fill(0);
+  for(const v of vs){let k=Math.floor((v-lo)/step);k=Math.max(0,Math.min(nb-1,k));c[k]++}
+  const mx=Math.max(...c)/vs.length,yMax=Math.ceil(mx*20)/20||.05;
+  const x=v=>pad.l+(v-lo)/(hi-lo)*(W-pad.l-pad.r),y=f=>pad.t+(1-f/yMax)*(H-pad.t-pad.b);
+  let g='';
+  for(let f=0;f<=yMax+1e-9;f+=yMax/4){g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(f)}" y2="${y(f)}" stroke="var(--line)"/><text x="${pad.l-6}" y="${y(f)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(f*100)}%</text>`}
+  c.forEach((k,i)=>{const f=k/vs.length,x0=x(lo+i*step)+1,w=x(lo+(i+1)*step)-x0-1,neg=lo+i*step<0;
+    if(f>0)g+=`<rect x="${x0}" y="${y(f)}" width="${Math.max(w,1)}" height="${y(0)-y(f)}" rx="2" fill="${neg?'var(--neg)':'var(--mint)'}" ${neg?'':'stroke="var(--ink)" stroke-width="1"'}><title>${(lo+i*step)/1e4} 到 ${(lo+(i+1)*step)/1e4} 萬：${(f*100).toFixed(1)}%</title></rect>`});
+  for(let v=lo;v<=hi;v+=100e4)g+=`<text x="${x(v)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mute)">${v===0?'0':(v>0?'+':'−')+Math.abs(v/1e4)+' 萬'}</text>`;
+  g+=`<line x1="${x(0)}" x2="${x(0)}" y1="${pad.t}" y2="${y(0)}" stroke="var(--ink)" stroke-dasharray="4 3"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+function scen(o){
+  const job=$('job').checked,cfg={loan:true,l2:0,deploy:$('dep').value,post:$('post').value};
+  const res=DATA.scen.map(s=>{const tr=Math.max(1,s.p.indexOf(Math.min(...s.p)));
+    const oo={...o,joblossAt:job?tr:null};return{name:s.name,a:E.run(cfg,s,oo).net,n:E.run({loan:false,l2:0},s,oo).net}});
+  const m=Math.max(...res.flatMap(r=>[Math.abs(r.a),Math.abs(r.n)]),1),mn=Math.min(0,...res.flatMap(r=>[r.a,r.n])),mxv=Math.max(0,...res.flatMap(r=>[r.a,r.n]));
+  const sp=mxv-mn||1,pos=v=>12+(v-mn)/sp*74;
+  res.sort((p,q)=>p.a-q.a);
+  $('sc').innerHTML=res.map(r=>{const z=pos(0);
+    const b=(v,c,top)=>{const l=Math.min(pos(v),z),w=Math.abs(pos(v)-z);const lab=v<0?`right:${100-l}%;margin-right:4px`:`left:${l+w}%;margin-left:4px`;
+      return `<b class="${c}" style="left:${l}%;width:${Math.max(w,.3)}%"></b><span style="top:${top}px;${lab}">${fmt(v)}</span>`};
+    return `<div class="r"><div class="nm">${r.name}</div><div class="duo"><div class="z" style="left:${z}%"></div>${b(r.a,'a',4)}${b(r.n,'n',24)}</div></div>`}).join('')
+    +`<div class="legend"><span><i style="background:var(--neg)"></i>借（${DEP[cfg.deploy]}、${POST[cfg.post]}）</span><span><i style="background:var(--mint);outline:1.5px solid var(--ink)"></i>不借，全買 0050</span></div>`;
+}
+let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(draw,60)};
+$('f').addEventListener('input',later);$('f').addEventListener('change',later);$('job').addEventListener('change',()=>scen(opt()));
+$('tbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(!tr||!tr.dataset.k.includes('|'))return;const[d,q]=tr.dataset.k.split('|');$('dep').value=d;$('post').value=q;draw()});
+const ro=new ResizeObserver(()=>{if(lastVs)hist(lastVs)});ro.observe($('hist'));
+draw();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
